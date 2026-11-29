@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimelineController } from "../application/TimelineController";
 import { EMPTY_TIMELINE, MARKER_COLORS, createNode, type TimelineDocument } from "../domain/timeline";
 import type { TimelineRepository } from "../persistence/TimelineRepository";
@@ -14,6 +14,41 @@ class MemoryRepository implements TimelineRepository {
 }
 
 describe("App", () => {
+  afterEach(cleanup);
+
+  it("adds on Enter, keeps Shift+Enter line breaks, and ignores IME confirmation", async () => {
+    const repository = new MemoryRepository();
+    const user = userEvent.setup();
+    render(<App controller={new TimelineController(repository)} />);
+    const composer = await screen.findByRole("textbox");
+    await user.type(composer, "first{Shift>}{Enter}{/Shift}second");
+    expect(composer).toHaveValue("first\nsecond");
+    expect(fireEvent.keyDown(composer, { key: "Enter", isComposing: true })).toBe(true);
+    expect(repository.document.activeNodes).toHaveLength(0);
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(composer).toHaveValue(""));
+    expect(repository.document.activeNodes.map(node => node.text)).toEqual(["first\nsecond"]);
+  });
+
+  it("scrolls the loaded timeline to its end once and respects subsequent manual scrolling", async () => {
+    const repository = new MemoryRepository();
+    repository.document = createNode(EMPTY_TIMELINE, { id: "loaded", text: "loaded", createdAt: 100 });
+    const controller = new TimelineController(repository);
+    const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(800);
+    try {
+      render(<App controller={controller} />);
+      const row = await screen.findByText("loaded");
+      const list = row.closest<HTMLElement>(".timeline-card")!;
+      expect(list.scrollTop).toBe(800);
+      list.scrollTop = 20;
+      await userEvent.click(list.querySelector<HTMLButtonElement>(".node-marker")!);
+      await waitFor(() => expect(repository.document.activeNodes[0].color).toBe("blue"));
+      expect(list.scrollTop).toBe(20);
+    } finally {
+      height.mockRestore();
+    }
+  });
+
   it("keeps the primary surface restrained and supports add, double-click edit, archive, and history", async () => {
     const repository = new MemoryRepository();
     const controller = new TimelineController(repository, {

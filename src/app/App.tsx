@@ -322,6 +322,11 @@ function TimelineList({ controller, nodes, pending, enteringId }: {
     );
 
   useLayoutEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, []);
+
+  useLayoutEffect(() => {
     const previous = positionsRef.current;
     const current = measurePositions();
     current.forEach((rect, id) => {
@@ -440,7 +445,7 @@ function Composer({ controller, pending, onAdded }: {
         placeholder="写下下一步…"
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
             ignoreRejected(submit());
           }
