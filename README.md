@@ -1,30 +1,10 @@
-<p align="center">
-  <img src="src-tauri/icons/128x128.png" width="112" alt="Nodestitch 图标">
-</p>
+# Nodestitch
 
-<h1 align="center">Nodestitch</h1>
+一款 Windows 本地时间线工具。打开就能看到最近的计划，在底部输入文字、按回车添加，再用颜色和拖动顺序整理。节点与只读历史保存在本机 SQLite。
 
-<p align="center">
-  一款纯本地、轻量克制的 Windows 桌面时间线任务规划工具。
-</p>
+[从源码运行](#本地运行) · [使用方法](#使用方法) · [界面预览](#界面预览)
 
-<p align="center">
-  <a href="https://github.com/wp-i/nodestitch/actions/workflows/ci.yml"><img alt="持续集成" src="https://github.com/wp-i/nodestitch/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Windows 10" src="https://img.shields.io/badge/Windows-10-0078D4?logo=windows">
-  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
-  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/license-MIT-green"></a>
-</p>
-
-## 亮点
-
-- **一条持续生长的时间线**：所有计划都沿同一条轴线排列，不引入看板、层级或复杂配置。
-- **快速整理节点**：添加文字、双击编辑、拖动排序和归档删除都在主界面完成。
-- **三种自由定义的颜色**：绿色、蓝色和红色只负责视觉分类，不预设优先级或状态含义。
-- **不可编辑的创建时间**：节点创建后自动记录日期与时间，编辑、换色和排序不会改变它。
-- **删除但不遗忘**：删除会把完整节点移入只读历史，再次点击时钟按钮即可回到时间线。
-- **纯本地、无账号**：节点、顺序和历史保存在本机 SQLite，不需要登录，不提供云同步，也不加入遥测。
-- **克制的桌面体验**：以适合小窗口的类 iOS 视觉语言呈现，控制文本尽量精简，并为新增、归档和排序提供短促平滑的动画。
-- **完整的 Windows 入口**：支持 NSIS 安装包、开始菜单和桌面快捷方式，普通启动不会显示控制台窗口。
+GitHub Releases 暂无公开安装包。可在 Windows x64 从源码启动或构建 NSIS 安装包。
 
 ## 界面预览
 
@@ -32,9 +12,9 @@
 | --- | --- |
 | ![Nodestitch 主时间线](artifacts/readme-timeline.png) | ![Nodestitch 历史节点](artifacts/readme-history.png) |
 
-## 使用方式
+## 使用方法
 
-1. 在底部输入下一步计划，可选择绿色、蓝色或红色圆点，然后点击加号添加节点。
+1. 打开时间线时会定位到最新节点。在底部输入计划后，按 `Enter` 或点加号添加，按 `Shift + Enter` 换行。
 2. 双击节点文字进入原位编辑，按 `Enter` 保存，按 `Esc` 取消，按 `Shift + Enter` 换行。
 3. 拖动节点右侧把手调整顺序；聚焦把手后也可使用 `Alt + ↑/↓` 排序。
 4. 点击节点圆点可依次切换三种颜色，颜色含义完全由使用者决定。
@@ -59,12 +39,12 @@
 
 窗口控制、领域状态和持久化分别维护边界。React 组件只消费已经提交的快照并发送操作命令，不作为第二份数据源。
 
-## 本地开发
+## 本地运行
 
 需要 Node.js、npm、Rust 稳定版、Microsoft C++ 生成工具和 WebView2。
 
 ```powershell
-npm install
+npm ci
 npm run tauri dev
 ```
 

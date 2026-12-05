@@ -140,3 +140,7 @@ descendant files and directories.
   and persistence failures as product behavior, not optional polish.
 - Report unresolved decisions and unverified acceptance rows explicitly. Never
   expand scope to hide a failed gate.
+
+## README and release updates
+
+For each project update, check the root README against the code, configuration, default branch, and published artifacts. Update affected features, setup commands, downloads, demos, supported platforms, and limitations in the same delivery. Verify links, examples, and file paths. Start with the purpose and a working entry point, then explain usage, local setup, and relevant limits. Preserve project-specific examples, credits, and license terms. If an internal change leaves the README accurate, no date-only edit is needed. For listed projects, check the description, version, and links on the personal portfolio as well.
