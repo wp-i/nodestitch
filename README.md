@@ -1,10 +1,10 @@
 # Nodestitch
 
-一款 Windows 本地时间线工具。打开就能看到最近的计划，在底部输入文字、按回车添加，再用颜色和拖动顺序整理。节点与只读历史保存在本机 SQLite。
+Nodestitch 是一个 Windows 桌面时间线原型。按 `Enter` 记下计划，拖动节点调整先后，用绿、蓝、红三色做标记。计划和归档历史都保存在本机。
 
 [从源码运行](#本地运行) · [使用方法](#使用方法) · [界面预览](#界面预览)
 
-GitHub Releases 暂无公开安装包。可在 Windows x64 从源码启动或构建 NSIS 安装包。
+可在 Windows x64 上从源码运行或自行构建 NSIS 安装包。[Releases](https://github.com/wp-i/nodestitch/releases) 暂无公开安装包。
 
 ## 界面预览
 
@@ -14,12 +14,17 @@ GitHub Releases 暂无公开安装包。可在 Windows x64 从源码启动或构
 
 ## 使用方法
 
-1. 打开时间线时会定位到最新节点。在底部输入计划后，按 `Enter` 或点加号添加，按 `Shift + Enter` 换行。
-2. 双击节点文字进入原位编辑，按 `Enter` 保存，按 `Esc` 取消，按 `Shift + Enter` 换行。
-3. 拖动节点右侧把手调整顺序；聚焦把手后也可使用 `Alt + ↑/↓` 排序。
-4. 点击节点圆点可依次切换三种颜色，颜色含义完全由使用者决定。
-5. 点击垃圾桶按钮把节点移入只读历史；点击右上角时钟按钮查看历史，再次点击返回时间线。
-6. 创建时间只用于展示：当天节点显示时分，较早节点显示月日与时分。
+打开应用时，视图会滚动到时间线末尾。节点按你排定的顺序显示，调整顺序不会改变创建时间。
+
+| 操作 | 方法 |
+| --- | --- |
+| 添加计划 | 在底部输入文字，按 `Enter` 或点加号添加。按 `Shift + Enter` 换行。 |
+| 调整顺序 | 拖动节点右侧把手，或聚焦把手后按 `Alt + ↑/↓`。 |
+| 编辑文字 | 双击文字，或聚焦把手后按 `Enter`。编辑时按 `Enter` 保存、`Esc` 取消、`Shift + Enter` 换行。 |
+| 标记颜色 | 添加前可选颜色，默认为绿色。点击已有节点的圆点，可在绿、蓝、红之间切换。每种颜色的含义由你决定。 |
+| 归档与查看 | 点击垃圾桶将节点移入只读历史。点击右上角的时钟查看历史，再点一次返回。 |
+
+当天的节点显示时分，更早的节点显示月日和时分。**归档后只能查看，暂不支持恢复或彻底删除。**
 
 ## Windows 兼容性
 
@@ -29,7 +34,7 @@ GitHub Releases 暂无公开安装包。可在 Windows x64 从源码启动或构
 | Windows 11 x64 | 尚未完成完整验收，不作正式兼容性声明 |
 | Windows 11 ARM64 | 暂无原生安装包，也未完成验证 |
 
-当前验证环境为 Windows 10 22H2（内部版本 19045），显示缩放为 200%。安装包尚未购买代码签名证书，Windows 可能显示来源提示；正式发布后请只从本仓库发布页下载安装包。
+当前验证环境为 Windows 10 22H2（内部版本 19045），显示缩放为 200%。未签名的安装包可能触发 Windows 来源提示。
 
 ## 技术栈
 
@@ -41,12 +46,16 @@ GitHub Releases 暂无公开安装包。可在 Windows x64 从源码启动或构
 
 ## 本地运行
 
-需要 Node.js、npm、Rust 稳定版、Microsoft C++ 生成工具和 WebView2。
+建议使用与 CI 一致的 Node.js 22（最新补丁版）。另需 npm、Rust 稳定版、Microsoft C++ 生成工具和 WebView2。已下载源码可直接在仓库根目录从 `npm ci` 开始。
 
 ```powershell
+git clone https://github.com/wp-i/nodestitch.git
+Set-Location nodestitch
 npm ci
 npm run tauri dev
 ```
+
+请使用 `npm run tauri dev` 打开桌面窗口。单独运行 `npm run dev` 只会启动前端，浏览器无法调用本地数据库，加载时间线时会报错。
 
 常用检查：
 
@@ -69,7 +78,7 @@ npm run tauri build
 
 ## 隐私
 
-Nodestitch 不需要注册账号，也不会主动联网同步计划。应用数据保存在 Tauri 为 `app.nodestitch.desktop` 分配的本地应用数据目录中。WebView2 缺失时，Windows 安装流程可能需要联网获取运行环境。
+Nodestitch 不需要注册账号，也不会主动联网同步计划。Windows 下的数据库通常位于 `%APPDATA%\app.nodestitch.desktop\nodestitch.sqlite3`。WebView2 缺失时，Windows 安装流程可能需要联网获取运行环境。
 
 ## 参与贡献
 
