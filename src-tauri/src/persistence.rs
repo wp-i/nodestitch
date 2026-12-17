@@ -125,10 +125,8 @@ fn validate_common(
 }
 
 fn validate_editor_height(editor_height: Option<u64>) -> Result<(), PersistenceError> {
-    if let Some(height) = editor_height {
-        if height < 53 || height > MAX_SAFE_INTEGER {
-            return Err(PersistenceError::Invalid("editor height is invalid".into()));
-        }
+    if editor_height.is_some_and(|height| !(53..=MAX_SAFE_INTEGER).contains(&height)) {
+        return Err(PersistenceError::Invalid("editor height is invalid".into()));
     }
     Ok(())
 }
@@ -225,6 +223,20 @@ impl TimelineStore {
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[test]
+    fn editor_height_is_optional_and_accepts_both_limits() {
+        assert!(validate_editor_height(None).is_ok());
+        for height in [53, 120, MAX_SAFE_INTEGER] {
+            assert!(validate_editor_height(Some(height)).is_ok());
+        }
+        for height in [0, 52, MAX_SAFE_INTEGER + 1, u64::MAX] {
+            assert!(matches!(
+                validate_editor_height(Some(height)),
+                Err(PersistenceError::Invalid(_))
+            ));
+        }
+    }
 
     fn sample(text: &str) -> TimelineDocument {
         TimelineDocument {
